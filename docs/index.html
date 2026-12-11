@@ -169,7 +169,6 @@
       color: var(--accent);
     }
 
-    /* Animations */
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
@@ -184,7 +183,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Error State */
     .error { color: #f85149; }
   </style>
 </head>
@@ -216,17 +214,17 @@
         
         const repos = await response.json();
         
-        // پنهان کردن لودینگ
         spinner.style.display = "none";
-        statusText.textContent = `${repos.length} repositories tracked`;
+        
+        // اصلاح گرامر: اگر ۱ بود میگه repository، اگر بیشتر بود میگه repositories
+        const repoWord = repos.length === 1 ? "repository" : "repositories";
+        statusText.textContent = `${repos.length} ${repoWord} tracked`;
 
-        // ساخت کارت‌ها
         repos.forEach((repo, index) => {
           const li = document.createElement("li");
           li.className = "repo-card";
-          li.style.animationDelay = `${index * 0.1}s`; // افکت پخش شدن
+          li.style.animationDelay = `${index * 0.1}s`;
 
-          // تبدیل تاریخ به فرمت خواناتر
           const date = new Date(repo.updated_at).toLocaleDateString("en-US", {
             month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
           });
@@ -264,4 +262,4 @@
     load();
   </script>
 </body>
-</html>/html>
+</html>/html>/html>
