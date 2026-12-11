@@ -1,37 +1,267 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Repository Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: sans-serif; margin: 40px; }
-    li { margin-bottom: 10px; }
+    :root {
+      --bg-color: #0d1117;
+      --card-bg: #161b22;
+      --border-color: #30363d;
+      --text-main: #c9d1d9;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-hover: #1f6feb;
+      --success: #238636;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #58a6ff, #a371f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    #status {
+      text-align: center;
+      color: var(--text-muted);
+      margin-bottom: 2rem;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--border-color);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    #repos {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      list-style: none;
+    }
+
+    .repo-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1.25rem;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      animation: slideUp 0.4s ease-out forwards;
+      opacity: 0;
+    }
+
+    .repo-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 4px 20px rgba(88, 166, 255, 0.15);
+    }
+
+    .repo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .repo-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--accent);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .repo-name:hover {
+      text-decoration: underline;
+    }
+
+    .repo-sha {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      background-color: rgba(110, 118, 129, 0.4);
+      padding: 0.2rem 0.5rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: var(--text-main);
+    }
+
+    .repo-message {
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .repo-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.75rem;
+    }
+
+    .repo-date {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .repo-link {
+      color: var(--text-main);
+      text-decoration: none;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.2s;
+    }
+
+    .repo-link:hover {
+      color: var(--accent);
+    }
+
+    /* Animations */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Error State */
+    .error { color: #f85149; }
   </style>
 </head>
 <body>
-  <h1>Repository Dashboard</h1>
-  <p id="status">Loading...</p>
-  <ul id="repos"></ul>
+
+  <div class="container">
+    <header>
+      <h1>Repository Dashboard</h1>
+      <p class="subtitle">Latest updates from monitored repositories</p>
+    </header>
+
+    <div id="status">
+      <div class="spinner" id="loading-spinner"></div>
+      <span id="status-text">Loading data...</span>
+    </div>
+
+    <ul id="repos"></ul>
+  </div>
+
   <script>
     async function load() {
-      // خواندن فایل JSON از پوشه data
-      const response = await fetch("./data/repos.json", {
-        cache: "no-cache"
-      });
-      if (!response.ok) throw new Error("Fetch failed");
-      
-      const repos = await response.json();
-      for (const repo of repos) {
-        const li = document.createElement("li");
-        // ساخت متن با اطلاعات دریافتی
-        li.textContent = `${repo.repository} | ${repo.updated_at} | ${repo.message}`;
-        document.querySelector("#repos").appendChild(li);
+      const statusText = document.querySelector("#status-text");
+      const spinner = document.querySelector("#loading-spinner");
+      const repoList = document.querySelector("#repos");
+
+      try {
+        const response = await fetch("./data/repos.json", { cache: "no-cache" });
+        if (!response.ok) throw new Error("Network response was not ok");
+        
+        const repos = await response.json();
+        
+        // پنهان کردن لودینگ
+        spinner.style.display = "none";
+        statusText.textContent = `${repos.length} repositories tracked`;
+
+        // ساخت کارت‌ها
+        repos.forEach((repo, index) => {
+          const li = document.createElement("li");
+          li.className = "repo-card";
+          li.style.animationDelay = `${index * 0.1}s`; // افکت پخش شدن
+
+          // تبدیل تاریخ به فرمت خواناتر
+          const date = new Date(repo.updated_at).toLocaleDateString("en-US", {
+            month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+          });
+
+          li.innerHTML = `
+            <div class="repo-header">
+              <a href="https://github.com/${repo.repository}" target="_blank" class="repo-name">
+                <svg height="16" viewBox="0 0 16 16" width="16" fill="currentColor"><path d="M2 2.5A2.5 2.5 0 0 1 4.5 0h8.75a.75.75 0 0 1 .75.75v12.5a.75.75 0 0 1-.75.75h-2.5a.75.75 0 0 1 0-1.5h1.75v-2h-8a1 1 0 0 0-.714 1.7.75.75 0 0 1-1.072 1.05A2.495 2.495 0 0 1 2 11.5Zm10.5-1h-8a1 1 0 0 0-1 1v6.708A2.486 2.486 0 0 1 4.5 9h8ZM5 12.25a.25.25 0 0 1 .25-.25h3.5a.25.25 0 0 1 .25.25v3.25a.25.25 0 0 1-.4.2l-1.45-1.087a.249.249 0 0 0-.3 0L5.4 15.7a.25.25 0 0 1-.4-.2Z"></path></svg>
+                ${repo.repository}
+              </a>
+              <span class="repo-sha">${repo.sha}</span>
+            </div>
+            <div class="repo-message">${repo.message}</div>
+            <div class="repo-footer">
+              <span class="repo-date">
+                <svg height="14" viewBox="0 0 16 16" width="14" fill="currentColor"><path d="M4.75 0a.75.75 0 0 1 .75.75V2h5V.75a.75.75 0 0 1 1.5 0V2h1.25c.966 0 1.75.784 1.75 1.75v10.5A1.75 1.75 0 0 1 13.25 16H2.75A1.75 1.75 0 0 1 1 14.25V3.75C1 2.784 1.784 2 2.75 2H4V.75A.75.75 0 0 1 4.75 0ZM2.5 5.5v8.75c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25V5.5Zm10.5-2H3a.25.25 0 0 0-.25.25V4h10.5V3.75a.25.25 0 0 0-.25-.25Z"></path></svg>
+                ${date}
+              </span>
+              <a href="${repo.url}" target="_blank" class="repo-link">
+                View Commit
+                <svg height="14" viewBox="0 0 16 16" width="14" fill="currentColor"><path d="M3.75 2h3.5a.75.75 0 0 1 0 1.5h-3.5a.25.25 0 0 0-.25.25v8.5c0 .138.112.25.25.25h8.5a.25.25 0 0 0 .25-.25v-3.5a.75.75 0 0 1 1.5 0v3.5A1.75 1.75 0 0 1 12.25 14h-8.5A1.75 1.75 0 0 1 2 12.25v-8.5C2 2.784 2.784 2 3.75 2Zm6.5-2h4v4a.75.75 0 0 1-1.5 0V1.56l-4.22 4.22a.75.75 0 0 1-1.06-1.06l4.22-4.22H8.25a.75.75 0 0 1 0-1.5h2Z"></path></svg>
+              </a>
+            </div>
+          `;
+          repoList.appendChild(li);
+        });
+        
+      } catch (error) {
+        spinner.style.display = "none";
+        statusText.textContent = "Unable to load dashboard data.";
+        statusText.classList.add("error");
+        console.error(error);
       }
-      document.querySelector("#status").textContent = `${repos.length} repositories loaded`;
     }
-    load().catch(() => {
-      document.querySelector("#status").textContent = "Unable to load dashboard";
-    });
+    load();
   </script>
 </body>
-</html>
+</html>/html>
