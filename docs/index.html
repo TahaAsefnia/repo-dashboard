@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Repository Dashboard</title>
+  <style>
+    body { font-family: sans-serif; margin: 40px; }
+    li { margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Repository Dashboard</h1>
+  <p id="status">Loading...</p>
+  <ul id="repos"></ul>
+  <script>
+    async function load() {
+      // خواندن فایل JSON از پوشه data
+      const response = await fetch("./data/repos.json", {
+        cache: "no-cache"
+      });
+      if (!response.ok) throw new Error("Fetch failed");
+      
+      const repos = await response.json();
+      for (const repo of repos) {
+        const li = document.createElement("li");
+        // ساخت متن با اطلاعات دریافتی
+        li.textContent = `${repo.repository} | ${repo.updated_at} | ${repo.message}`;
+        document.querySelector("#repos").appendChild(li);
+      }
+      document.querySelector("#status").textContent = `${repos.length} repositories loaded`;
+    }
+    load().catch(() => {
+      document.querySelector("#status").textContent = "Unable to load dashboard";
+    });
+  </script>
+</body>
+</html>
